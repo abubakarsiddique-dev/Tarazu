@@ -104,8 +104,8 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
       if (_weight.text.trim().isNotEmpty || _rate.text.trim().isNotEmpty) {
         _form.currentState?.validate();
       }
+      _weightFocus.requestFocus();
     });
-    _weightFocus.requestFocus();
   }
 
   void _startEditItem(int index) {
@@ -423,54 +423,38 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                             ),
                             const SizedBox(height: AppSpacing.md),
 
-                            // Material Picker Chips (48dp+ touch targets)
-                            Wrap(
-                              spacing: AppSpacing.sm,
-                              runSpacing: AppSpacing.sm,
-                              children: [
+                            // Material Picker Dropdown (clean for many materials)
+                            DropdownButtonFormField<String>(
+                              key: ValueKey(_materialId),
+                              initialValue: sellable.any(
+                                      (s) => s.materialId == _materialId)
+                                  ? _materialId
+                                  : null,
+                              isExpanded: true,
+                              hint: const Text(SaleStrings.chooseMaterial),
+                              decoration: InputDecoration(
+                                labelText: SaleStrings.chooseMaterial,
+                                prefixIcon: const Icon(Icons.category_outlined),
+                                errorText: _showMaterialError
+                                    ? AppStrings.materialRequired
+                                    : null,
+                              ),
+                              items: [
                                 for (final s in sellable)
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      minHeight: AppSpacing.minTapTarget,
-                                    ),
-                                    child: ChoiceChip(
-                                      label: Text(
-                                        isOwner
-                                            ? '${s.materialName} • ${formatStockQty(remainingToSell(stock, _items, s.materialId), materials: materials, materialId: s.materialId)}'
-                                            : s.materialName,
-                                      ),
-                                      selected: _materialId == s.materialId,
-                                      onSelected: (_) =>
-                                          _selectMaterial(s.materialId),
+                                  DropdownMenuItem<String>(
+                                    value: s.materialId,
+                                    child: Text(
+                                      isOwner
+                                          ? '${s.materialName} • ${formatStockQty(remainingToSell(stock, _items, s.materialId), materials: materials, materialId: s.materialId)}'
+                                          : s.materialName,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                               ],
+                              onChanged: (id) {
+                                if (id != null) _selectMaterial(id);
+                              },
                             ),
-                            if (_showMaterialError)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  top: AppSpacing.sm,
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.error_outline_rounded,
-                                      size: 18,
-                                      color: AppColors.error,
-                                    ),
-                                    const SizedBox(width: AppSpacing.xs),
-                                    Expanded(
-                                      child: Text(
-                                        AppStrings.materialRequired,
-                                        style: TextStyle(
-                                          color: theme.colorScheme.error,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
 
                             if (selected != null) ...[
                               const SizedBox(height: AppSpacing.lg),

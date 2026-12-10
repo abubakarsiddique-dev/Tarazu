@@ -220,6 +220,7 @@ class _AdjustStockDialogState extends State<AdjustStockDialog> {
                   isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: SaleStrings.chooseMaterial,
+                    prefixIcon: Icon(Icons.category_outlined),
                   ),
                   items: [
                     for (final m in widget.items!)

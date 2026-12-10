@@ -60,7 +60,9 @@ class _AddPurchaseScreenState extends ConsumerState<AddPurchaseScreen> {
       _showMaterialError = false;
       _rate.text = _fmt(m.rateFor(_unit));
     });
-    _weightFocus.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _weightFocus.requestFocus();
+    });
   }
 
   /// Switch this item between per-kg and per-paka-seer pricing; the material's
@@ -416,44 +418,49 @@ class _AddPurchaseScreenState extends ConsumerState<AddPurchaseScreen> {
                           ),
                           const SizedBox(height: AppSpacing.md),
 
-                          // Material Picker Chips (48dp+ touch targets)
-                          Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.sm,
-                            children: [
-                              for (final m in active)
-                                _MaterialChip(
-                                  material: m,
-                                  isSelected: selected?.id == m.id,
-                                  onTap: () => _select(m),
-                                ),
-                            ],
-                          ),
-                          if (_showMaterialError)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: AppSpacing.sm,
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.error_outline_rounded,
-                                    size: 18,
-                                    color: AppColors.error,
+                          // Material Picker Dropdown (clean for many materials)
+                          Builder(
+                            builder: (context) {
+                              final dropdownMaterials = [
+                                ...active,
+                                if (selected != null &&
+                                    !active.any((m) => m.id == selected.id))
+                                  selected,
+                              ];
+                              return DropdownButtonFormField<String>(
+                                key: ValueKey(selected?.id),
+                                initialValue: selected?.id,
+                                isExpanded: true,
+                                hint: const Text(AppStrings.selectMaterial),
+                                decoration: InputDecoration(
+                                  labelText: AppStrings.selectMaterial,
+                                  prefixIcon: const Icon(
+                                    Icons.category_outlined,
                                   ),
-                                  const SizedBox(width: AppSpacing.xs),
-                                  Expanded(
-                                    child: Text(
-                                      AppStrings.materialRequired,
-                                      style: TextStyle(
-                                        color: theme.colorScheme.error,
-                                        fontWeight: FontWeight.w600,
+                                  errorText: _showMaterialError
+                                      ? AppStrings.materialRequired
+                                      : null,
+                                ),
+                                items: [
+                                  for (final m in dropdownMaterials)
+                                    DropdownMenuItem<String>(
+                                      value: m.id,
+                                      child: Text(
+                                        _materialDropdownLabel(m),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                  ),
                                 ],
-                              ),
-                            ),
+                                onChanged: (id) {
+                                  if (id == null) return;
+                                  final m = dropdownMaterials
+                                      .where((x) => x.id == id)
+                                      .firstOrNull;
+                                  if (m != null) _select(m);
+                                },
+                              );
+                            },
+                          ),
 
                           // Price Unit Selector (Kg vs Paka Seer vs Piece)
                           if (selected != null) ...[
@@ -979,36 +986,14 @@ class _AddPurchaseScreenState extends ConsumerState<AddPurchaseScreen> {
   }
 }
 
-class _MaterialChip extends StatelessWidget {
-  const _MaterialChip({
-    required this.material,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final ScrapMaterial material;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final defaultRate = material.rate;
-    final unitSuffix = switch (material.priceUnit) {
-      PriceUnit.pakaSeer => '/seer',
-      PriceUnit.piece => '/pc',
-      PriceUnit.kg => '',
-    };
-    final labelText = defaultRate > 0
-        ? '${material.name} • ${formatRate(defaultRate)}$unitSuffix'
-        : material.name;
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: AppSpacing.minTapTarget),
-      child: ChoiceChip(
-        label: Text(labelText),
-        selected: isSelected,
-        onSelected: (_) => onTap(),
-      ),
-    );
-  }
+String _materialDropdownLabel(ScrapMaterial material) {
+  final defaultRate = material.rate;
+  final unitSuffix = switch (material.priceUnit) {
+    PriceUnit.pakaSeer => '/seer',
+    PriceUnit.piece => '/pc',
+    PriceUnit.kg => '',
+  };
+  return defaultRate > 0
+      ? '${material.name} • ${formatRate(defaultRate)}$unitSuffix'
+      : material.name;
 }

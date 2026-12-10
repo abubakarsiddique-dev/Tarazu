@@ -145,35 +145,32 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: AppSpacing.minTapTarget,
-                  ),
-                  child: ChoiceChip(
-                    label: const Text(AppStrings.allMaterials),
-                    selected: _materialId == null,
-                    onSelected: (_) => setState(() => _materialId = null),
-                  ),
-                ),
-                for (final m in materials) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: AppSpacing.minTapTarget,
-                    ),
-                    child: ChoiceChip(
-                      label: Text(m.name),
-                      selected: _materialId == m.id,
-                      onSelected: (_) => setState(() => _materialId = m.id),
-                    ),
-                  ),
-                ],
-              ],
+          DropdownButtonFormField<String?>(
+            key: ValueKey(_materialId),
+            initialValue: (_materialId == null ||
+                    materials.any((m) => m.id == _materialId))
+                ? _materialId
+                : null,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: AppStrings.materials,
+              prefixIcon: Icon(Icons.category_outlined),
             ),
+            items: [
+              const DropdownMenuItem<String?>(
+                value: null,
+                child: Text(
+                  AppStrings.allMaterials,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              for (final m in materials)
+                DropdownMenuItem<String?>(
+                  value: m.id,
+                  child: Text(m.name, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (v) => setState(() => _materialId = v),
           ),
           const SizedBox(height: AppSpacing.md),
           data.when(
