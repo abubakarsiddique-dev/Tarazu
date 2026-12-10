@@ -17,6 +17,7 @@ import '../../../core/widgets/stat_tile.dart';
 import '../../../core/widgets/sync_status_chip.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/domain/app_user.dart';
+import '../../digital/domain/digital_strings.dart';
 import '../../finance/domain/finance_strings.dart';
 import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/domain/models.dart';
@@ -391,6 +392,12 @@ class HomeScreen extends ConsumerWidget {
                 label: SaleStrings.garbageHistory,
                 onTap: () => context.push(Routes.garbageHistory),
               ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _NavTile(
+              icon: Icons.account_balance_outlined,
+              label: DigitalStrings.title,
+              onTap: () => context.push(Routes.onlineHisab),
             ),
           ],
 
