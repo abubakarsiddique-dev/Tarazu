@@ -144,34 +144,37 @@ class DigitalAccountScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           // 1. Two Side-by-Side Balance Cards: Account Balance + Shop Drawer Cash
-          Row(
-            children: [
-              Expanded(
-                child: StatTile(
-                  label: account.name,
-                  icon: account.category == DigitalCategory.digitalBank
-                      ? Icons.account_balance_outlined
-                      : Icons.sim_card_outlined,
-                  value: formatRs(account.balance),
-                  subtitle: DigitalStrings.adjustBalance,
-                  variant: StatTileVariant.primary,
-                  isHero: false,
-                  onTap: () => _adjustAccount(context, ref, account),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: StatTile(
+                    label: account.name,
+                    icon: account.category == DigitalCategory.digitalBank
+                        ? Icons.account_balance_outlined
+                        : Icons.sim_card_outlined,
+                    value: formatRs(account.balance),
+                    subtitle: DigitalStrings.adjustBalance,
+                    variant: StatTileVariant.primary,
+                    isHero: false,
+                    onTap: () => _adjustAccount(context, ref, account),
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: StatTile(
-                  label: DigitalStrings.drawerShort,
-                  icon: Icons.point_of_sale_outlined,
-                  value: formatRs(drawerBalance),
-                  subtitle: DigitalStrings.adjustCash,
-                  variant: StatTileVariant.secondary,
-                  isHero: false,
-                  onTap: () => _adjustDrawer(context, ref, drawerBalance),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: StatTile(
+                    label: DigitalStrings.drawerShort,
+                    icon: Icons.point_of_sale_outlined,
+                    value: formatRs(drawerBalance),
+                    subtitle: DigitalStrings.adjustCash,
+                    variant: StatTileVariant.secondary,
+                    isHero: false,
+                    onTap: () => _adjustDrawer(context, ref, drawerBalance),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
 

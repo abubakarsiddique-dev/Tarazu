@@ -9,6 +9,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../../core/widgets/loading_state.dart';
+import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/stat_tile.dart';
 import '../application/digital_providers.dart';
 import '../domain/digital_models.dart';
@@ -132,45 +133,55 @@ class _OnlineHisabScreenState extends ConsumerState<OnlineHisabScreen> {
             backgroundColor: AppColors.secondaryContainer,
             borderColor: AppColors.secondary.withValues(alpha: 0.35),
             onTap: () => _adjustDrawer(drawerBalance),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceCard,
-                    borderRadius: AppRadius.brSm,
-                  ),
-                  child: const Icon(
-                    Icons.point_of_sale_outlined,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        DigitalStrings.cashInDrawer,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: AppColors.onSecondaryContainer,
-                        ),
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceCard,
+                        borderRadius: AppRadius.brSm,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        formatRs(drawerBalance),
-                        style: AppTextStyles.statNumber.copyWith(
-                          color: AppColors.onSecondaryContainer,
-                        ),
+                      child: const Icon(
+                        Icons.point_of_sale_outlined,
+                        color: AppColors.primary,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            DigitalStrings.cashInDrawer,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: AppColors.onSecondaryContainer,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              formatRs(drawerBalance),
+                              style: AppTextStyles.statNumber.copyWith(
+                                color: AppColors.onSecondaryContainer,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                OutlinedButton.icon(
+                const SizedBox(height: AppSpacing.md),
+                SecondaryButton(
+                  label: DigitalStrings.adjustCash,
+                  icon: Icons.tune_rounded,
                   onPressed: () => _adjustDrawer(drawerBalance),
-                  icon: const Icon(Icons.tune_rounded, size: 18),
-                  label: const Text(DigitalStrings.adjustCash),
                 ),
               ],
             ),

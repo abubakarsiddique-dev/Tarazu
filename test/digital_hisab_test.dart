@@ -1,8 +1,14 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tarazu/core/theme/app_theme.dart';
+import 'package:tarazu/features/digital/application/digital_providers.dart';
 import 'package:tarazu/features/digital/data/digital_repository.dart';
 import 'package:tarazu/features/digital/domain/digital_models.dart';
 import 'package:tarazu/features/digital/domain/digital_strings.dart';
+import 'package:tarazu/features/digital/presentation/digital_account_screen.dart';
+import 'package:tarazu/features/digital/presentation/online_hisab_screen.dart';
 
 Future<void> _settle() => Future<void>.delayed(Duration.zero);
 
@@ -209,5 +215,89 @@ void main() {
       expect(txs.single.type, DigitalEntryType.adjustAccount);
       expect(txs.single.accountDelta, 15000);
     });
+  });
+
+  group('Online Hisab widget layout', () {
+    const sampleAccounts = [
+      DigitalAccount(
+        id: 'bank_easypaisa',
+        name: 'Easypaisa',
+        category: DigitalCategory.digitalBank,
+        balance: 12000,
+        isDefault: true,
+      ),
+      DigitalAccount(
+        id: 'load_ufone',
+        name: 'Ufone',
+        category: DigitalCategory.easyLoad,
+        balance: 3500,
+        isDefault: true,
+      ),
+    ];
+
+    testWidgets('OnlineHisabScreen renders cleanly at 360dp with AppTheme.light', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            digitalDrawerProvider.overrideWith((ref) => Stream.value(25000)),
+            digitalAccountsProvider.overrideWith(
+              (ref) => Stream.value(sampleAccounts),
+            ),
+            digitalTransactionsProvider.overrideWith(
+              (ref) => Stream.value(const <DigitalTransaction>[]),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const OnlineHisabScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(DigitalStrings.cashInDrawer), findsOneWidget);
+      expect(find.text('Easypaisa'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Ufone'), 200);
+      expect(find.text('Ufone'), findsOneWidget);
+    });
+
+    testWidgets(
+      'DigitalAccountScreen renders cleanly at 360dp with AppTheme.light',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              digitalDrawerProvider.overrideWith((ref) => Stream.value(25000)),
+              digitalAccountsProvider.overrideWith(
+                (ref) => Stream.value(sampleAccounts),
+              ),
+              digitalAccountTransactionsProvider('bank_easypaisa').overrideWith(
+                (ref) => Stream.value(const <DigitalTransaction>[]),
+              ),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.light,
+              home: const DigitalAccountScreen(accountId: 'bank_easypaisa'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Easypaisa'), findsWidgets);
+        expect(find.text(DigitalStrings.drawerShort), findsOneWidget);
+      },
+    );
   });
 }
