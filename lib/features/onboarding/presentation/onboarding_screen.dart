@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/responsive_size.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../application/onboarding_provider.dart';
 
@@ -99,8 +100,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Container(
-                              width: 112,
-                              height: 112,
+                              width: 112.adaptSize,
+                              height: 112.adaptSize,
                               decoration: BoxDecoration(
                                 color: AppColors.primaryContainer,
                                 shape: BoxShape.circle,
@@ -113,7 +114,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               ),
                               child: Icon(
                                 s.icon,
-                                size: 56,
+                                size: 56.adaptSize,
                                 color: AppColors.primary,
                               ),
                             ),
@@ -147,12 +148,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 _slides.length,
                 (i) => AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.all(AppSpacing.xs),
-                  width: i == _page ? 28 : 8,
-                  height: 8,
+                  margin: EdgeInsets.all(AppSpacing.xs.w),
+                  width: (i == _page ? 28 : 8).w,
+                  height: 8.h,
                   decoration: BoxDecoration(
                     color: i == _page ? AppColors.primary : AppColors.outline,
-                    borderRadius: BorderRadius.circular(AppSpacing.xs),
+                    borderRadius: BorderRadius.circular(AppSpacing.xs.adaptSize),
                   ),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../utils/responsive_size.dart';
 
 /// Lightweight centered loading indicator for full screens or inline sections.
 class LoadingState extends StatelessWidget {
@@ -17,20 +18,22 @@ class LoadingState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(compact ? AppSpacing.xl : AppSpacing.xxl),
+        padding: EdgeInsets.all(
+          (compact ? AppSpacing.xl : AppSpacing.xxl).adaptSize,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
-              width: 32,
-              height: 32,
-              child: CircularProgressIndicator(
+            SizedBox(
+              width: 32.adaptSize,
+              height: 32.adaptSize,
+              child: const CircularProgressIndicator(
                 strokeWidth: 3,
                 color: AppColors.primary,
               ),
             ),
             if (message != null && message!.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.md),
+              SizedBox(height: AppSpacing.md.h),
               Text(
                 message!,
                 textAlign: TextAlign.center,

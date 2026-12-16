@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/format.dart';
+import '../../../core/utils/responsive_size.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
@@ -139,14 +140,17 @@ class _OnlineHisabScreenState extends ConsumerState<OnlineHisabScreen> {
                 Row(
                   children: [
                     Container(
-                      width: 44,
-                      height: 44,
+                      width: 44.adaptSize,
+                      height: 44.adaptSize,
                       decoration: BoxDecoration(
                         color: AppColors.surfaceCard,
-                        borderRadius: AppRadius.brSm,
+                        borderRadius: BorderRadius.circular(
+                          AppRadius.sm.adaptSize,
+                        ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.point_of_sale_outlined,
+                        size: 22.adaptSize,
                         color: AppColors.primary,
                       ),
                     ),
@@ -378,7 +382,7 @@ class _AccountTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       margin: EdgeInsets.zero,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: EdgeInsets.all(AppSpacing.md.w),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,8 +390,8 @@ class _AccountTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 20, color: AppColors.primary),
-              const SizedBox(width: AppSpacing.xs + 2),
+              Icon(icon, size: 20.adaptSize, color: AppColors.primary),
+              SizedBox(width: (AppSpacing.xs + 2).w),
               Expanded(
                 child: Text(
                   account.name,
@@ -396,9 +400,9 @@ class _AccountTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                size: 18,
+                size: 18.adaptSize,
                 color: AppColors.textSecondary,
               ),
             ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../utils/responsive_size.dart';
 import 'app_card.dart';
 
 enum StatTileVariant {
@@ -78,8 +79,10 @@ class StatTile extends StatelessWidget {
     return AppCard(
       backgroundColor: bg,
       borderColor: border,
-      borderRadius: isHero ? AppRadius.brLg : AppRadius.brMd,
-      padding: EdgeInsets.all(isHero ? 20 : AppSpacing.lg),
+      borderRadius: BorderRadius.circular(
+        (isHero ? AppRadius.lg : AppRadius.md).adaptSize,
+      ),
+      padding: EdgeInsets.all((isHero ? 20 : AppSpacing.lg).adaptSize),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,14 +91,14 @@ class StatTile extends StatelessWidget {
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 20, color: subFg),
-                const SizedBox(width: AppSpacing.sm),
+                Icon(icon, size: 20.adaptSize, color: subFg),
+                SizedBox(width: AppSpacing.sm.w),
               ],
               Expanded(
                 child: Text(
                   label,
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 15.sp,
                     fontWeight: FontWeight.w700,
                     color: subFg,
                   ),
@@ -104,18 +107,18 @@ class StatTile extends StatelessWidget {
               ?trailing,
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: AppSpacing.sm.h),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(value, style: valueStyle),
           ),
           if (subtitle != null && subtitle!.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
+            SizedBox(height: AppSpacing.xs.h),
             Text(
               subtitle!,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 14.sp,
                 fontWeight: FontWeight.w500,
                 color: subFg,
               ),

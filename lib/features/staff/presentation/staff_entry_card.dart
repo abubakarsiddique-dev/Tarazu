@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/responsive_size.dart';
 import '../application/staff_lookup.dart';
 import '../domain/staff_strings.dart';
 
@@ -41,12 +42,12 @@ class StaffEntryCard extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.badge_outlined,
-                  size: 16,
+                  size: 16.adaptSize,
                   color: AppColors.munshiAccent,
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: 6.w),
                 Expanded(
                   child: Text(
                     '${StaffStrings.munshiPrefix}: $name',
@@ -79,8 +80,8 @@ class StaffLegend extends ConsumerWidget {
       child: Row(
         children: [
           Container(
-            width: 14,
-            height: 14,
+            width: 14.adaptSize,
+            height: 14.adaptSize,
             decoration: BoxDecoration(
               color: AppColors.munshiContainer,
               border: Border.all(color: AppColors.munshiAccent, width: 1.2),

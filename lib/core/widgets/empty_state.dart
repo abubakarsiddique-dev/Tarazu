@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../utils/responsive_size.dart';
 import 'primary_button.dart';
 
 /// Consistent empty state with icon badge, clear message, and optional CTA button.
@@ -31,31 +32,33 @@ class EmptyState extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(compact ? AppSpacing.xl : AppSpacing.xxl),
+        padding: EdgeInsets.all(
+          (compact ? AppSpacing.xl : AppSpacing.xxl).adaptSize,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: compact ? 56 : 72,
-              height: compact ? 56 : 72,
+              width: (compact ? 56 : 72).adaptSize,
+              height: (compact ? 56 : 72).adaptSize,
               decoration: const BoxDecoration(
                 color: AppColors.surfaceVariant,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 icon,
-                size: compact ? 28 : 36,
+                size: (compact ? 28 : 36).adaptSize,
                 color: AppColors.secondary,
               ),
             ),
-            SizedBox(height: compact ? AppSpacing.md : AppSpacing.lg),
+            SizedBox(height: (compact ? AppSpacing.md : AppSpacing.lg).h),
             if (title != null && title!.isNotEmpty) ...[
               Text(
                 title!,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium,
               ),
-              const SizedBox(height: AppSpacing.xs),
+              SizedBox(height: AppSpacing.xs.h),
             ],
             Text(
               message,
@@ -65,7 +68,7 @@ class EmptyState extends StatelessWidget {
               ),
             ),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.lg),
+              SizedBox(height: AppSpacing.lg.h),
               PrimaryButton(
                 label: actionLabel!,
                 icon: actionIcon,

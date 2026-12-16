@@ -6,6 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/auth_error_mapper.dart';
+import '../../../core/utils/responsive_size.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/primary_button.dart';
@@ -63,8 +64,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 children: [
                   Center(
                     child: Container(
-                      width: 68,
-                      height: 68,
+                      width: 68.adaptSize,
+                      height: 68.adaptSize,
                       decoration: BoxDecoration(
                         color: AppColors.primaryContainer,
                         shape: BoxShape.circle,
@@ -73,9 +74,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           width: 1.5,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.recycling,
-                        size: 38,
+                        size: 38.adaptSize,
                         color: AppColors.primary,
                       ),
                     ),

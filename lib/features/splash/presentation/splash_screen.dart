@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/responsive_size.dart';
 
 /// Pure visual. Navigation is decided by the router from session state.
 class SplashScreen extends StatelessWidget {
@@ -28,11 +29,13 @@ class SplashScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 96,
-                    height: 96,
+                    width: 96.adaptSize,
+                    height: 96.adaptSize,
                     decoration: BoxDecoration(
                       color: scheme.onPrimary.withValues(alpha: 0.12),
-                      borderRadius: const BorderRadius.all(Radius.circular(24)),
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(24.adaptSize),
+                      ),
                       border: Border.all(
                         color: scheme.onPrimary.withValues(alpha: 0.25),
                         width: 1.5,
@@ -40,11 +43,11 @@ class SplashScreen extends StatelessWidget {
                     ),
                     child: Icon(
                       Icons.recycling,
-                      size: 56,
+                      size: 56.adaptSize,
                       color: scheme.onPrimary,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg.h),
                   Text(
                     AppStrings.appName,
                     textAlign: TextAlign.center,
@@ -53,7 +56,7 @@ class SplashScreen extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(height: AppSpacing.sm.h),
                   Text(
                     AppStrings.tagline,
                     textAlign: TextAlign.center,
@@ -62,10 +65,10 @@ class SplashScreen extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xxl),
+                  SizedBox(height: AppSpacing.xxl.h),
                   SizedBox(
-                    width: 28,
-                    height: 28,
+                    width: 28.adaptSize,
+                    height: 28.adaptSize,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
                       color: scheme.onPrimary,

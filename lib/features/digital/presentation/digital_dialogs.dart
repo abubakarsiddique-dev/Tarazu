@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/format.dart';
+import '../../../core/utils/responsive_size.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/sync_status_chip.dart';
 import '../domain/digital_models.dart';
@@ -604,13 +605,13 @@ class DigitalTransactionCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: ListTile(
         leading: Container(
-          width: 40,
-          height: 40,
+          width: 40.adaptSize,
+          height: 40.adaptSize,
           decoration: BoxDecoration(
             color: accent.withValues(alpha: 0.12),
-            borderRadius: AppRadius.brSm,
+            borderRadius: BorderRadius.circular(AppRadius.sm.adaptSize),
           ),
-          child: Icon(icon, color: accent),
+          child: Icon(icon, size: 22.adaptSize, color: accent),
         ),
         title: Text(titleText),
         subtitle: Text(
