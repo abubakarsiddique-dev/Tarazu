@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/format.dart';
+import '../../../core/utils/responsive_size.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../domain/models.dart';
@@ -130,7 +131,7 @@ void showSlipSheet(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SizedBox(
-                            width: 26,
+                            width: 26.w,
                             child: Text(
                               '${idx + 1}.',
                               style: AppTextStyles.badge.copyWith(

@@ -31,6 +31,14 @@ class AppStrings {
   static const ownerName = 'Owner name';
   static const shopName = 'Shop name';
   static const forgotPassword = 'Forgot password?';
+  static const changePassword = 'Change password';
+  static const oldPassword = 'Old password';
+  static const newPassword = 'New password';
+  static const confirmNewPassword = 'Confirm new password';
+  static const verify = 'Verify';
+  static const update = 'Update';
+  static const errOldPasswordWrong = 'Incorrect old password.';
+  static const passwordUpdated = 'Password updated successfully.';
   static const sendResetLink = 'Send reset link';
   static const resetLinkSent = 'Reset link sent. Check your email.';
   // static const noAccount = "Don't have an account? Register";

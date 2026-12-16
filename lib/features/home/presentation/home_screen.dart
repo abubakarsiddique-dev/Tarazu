@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +7,9 @@ import 'package:tarazu/features/staff/presentation/munshi_home_screen.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/auth_error_mapper.dart';
 import '../../../core/utils/format.dart';
+import '../../../core/utils/responsive_size.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -17,6 +20,7 @@ import '../../../core/widgets/stat_tile.dart';
 import '../../../core/widgets/sync_status_chip.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/domain/app_user.dart';
+import '../../digital/domain/digital_strings.dart';
 import '../../finance/domain/finance_strings.dart';
 import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/domain/models.dart';
@@ -126,18 +130,18 @@ class HomeScreen extends ConsumerWidget {
       );
   }
 
-  /// Lets the owner set the phone number that is printed on shared slips.
-  Future<void> _editShopDetails(
-    BuildContext context,
-    WidgetRef ref,
-    AppUser user,
-  ) async {
-    final result = await showDialog<String>(
+  /// Opens the two-step dialog to verify the old password and set a new one.
+  Future<void> _openChangePasswordDialog(BuildContext context) async {
+    final updated = await showDialog<bool>(
       context: context,
-      builder: (_) => _ShopDetailsDialog(initialPhone: user.phone),
+      barrierDismissible: false,
+      builder: (_) => const _ChangePasswordDialog(),
     );
-    if (result == null) return;
-    ref.read(authRepositoryProvider).updatePhone(user.uid, result);
+    if (updated == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.passwordUpdated)),
+      );
+    }
   }
 
   Future<void> _confirmLogout(
@@ -233,11 +237,11 @@ class HomeScreen extends ConsumerWidget {
         title: Text(user?.shopName ?? AppStrings.appName),
         actions: [
           IconButton(
-            tooltip: AppStrings.shopDetails,
-            icon: const Icon(Icons.storefront_outlined),
+            tooltip: AppStrings.changePassword,
+            icon: const Icon(Icons.lock_reset_rounded),
             onPressed: user == null
                 ? null
-                : () => _editShopDetails(context, ref, user),
+                : () => _openChangePasswordDialog(context),
           ),
           IconButton(
             tooltip: AppStrings.logout,
@@ -391,6 +395,12 @@ class HomeScreen extends ConsumerWidget {
                 label: SaleStrings.garbageHistory,
                 onTap: () => context.push(Routes.garbageHistory),
               ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _NavTile(
+              icon: Icons.account_balance_outlined,
+              label: DigitalStrings.title,
+              onTap: () => context.push(Routes.onlineHisab),
             ),
           ],
 
@@ -626,32 +636,32 @@ class _NavTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       margin: EdgeInsets.zero,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.md,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.md.w,
+        vertical: AppSpacing.md.h,
       ),
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: AppSpacing.minTapTarget - 16,
+        constraints: BoxConstraints(
+          minHeight: (AppSpacing.minTapTarget - 16).h,
         ),
         child: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
+              width: 36.adaptSize,
+              height: 36.adaptSize,
+              decoration: BoxDecoration(
                 color: AppColors.primaryContainer,
-                borderRadius: AppRadius.brSm,
+                borderRadius: BorderRadius.circular(AppRadius.sm.adaptSize),
               ),
-              child: Icon(icon, size: 20, color: AppColors.primary),
+              child: Icon(icon, size: 20.adaptSize, color: AppColors.primary),
             ),
-            const SizedBox(width: AppSpacing.sm + 2),
+            SizedBox(width: (AppSpacing.sm + 2).w),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 15,
+                style: TextStyle(
+                  fontSize: 15.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                   height: 1.2,
@@ -665,71 +675,218 @@ class _NavTile extends StatelessWidget {
   }
 }
 
-class _ShopDetailsDialog extends StatefulWidget {
-  const _ShopDetailsDialog({required this.initialPhone});
-
-  final String initialPhone;
+class _ChangePasswordDialog extends ConsumerStatefulWidget {
+  const _ChangePasswordDialog();
 
   @override
-  State<_ShopDetailsDialog> createState() => _ShopDetailsDialogState();
+  ConsumerState<_ChangePasswordDialog> createState() =>
+      _ChangePasswordDialogState();
 }
 
-class _ShopDetailsDialogState extends State<_ShopDetailsDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _phone;
+class _ChangePasswordDialogState extends ConsumerState<_ChangePasswordDialog> {
+  final _oldFormKey = GlobalKey<FormState>();
+  final _newFormKey = GlobalKey<FormState>();
+  final _oldPassword = TextEditingController();
+  final _newPassword = TextEditingController();
+  final _confirmPassword = TextEditingController();
 
-  @override
-  void initState() {
-    super.initState();
-    _phone = TextEditingController(text: widget.initialPhone);
-  }
+  bool _oldVerified = false;
+  bool _loading = false;
+  String? _error;
+  bool _obscureOld = true;
+  bool _obscureNew = true;
+  bool _obscureConfirm = true;
 
   @override
   void dispose() {
-    _phone.dispose();
+    _oldPassword.dispose();
+    _newPassword.dispose();
+    _confirmPassword.dispose();
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
-    Navigator.of(context).pop(_phone.text.trim());
+  Future<void> _verifyOldPassword() async {
+    if (!_oldFormKey.currentState!.validate()) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .verifyCurrentPassword(_oldPassword.text);
+      if (!mounted) return;
+      setState(() {
+        _oldVerified = true;
+        _loading = false;
+        _error = null;
+      });
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      final msg =
+          (e.code == 'wrong-password' || e.code == 'invalid-credential')
+              ? AppStrings.errOldPasswordWrong
+              : mapAuthError(e);
+      setState(() {
+        _loading = false;
+        _error = msg;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = mapAuthError(e);
+      });
+    }
+  }
+
+  Future<void> _updatePassword() async {
+    if (!_newFormKey.currentState!.validate()) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .updatePassword(_newPassword.text);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = mapAuthError(e);
+      });
+    }
+  }
+
+  Widget _passwordField({
+    required TextEditingController controller,
+    required String label,
+    required bool obscure,
+    required VoidCallback onToggleObscure,
+    required String? Function(String?) validator,
+    TextInputAction textInputAction = TextInputAction.next,
+    VoidCallback? onSubmitted,
+    bool autofocus = false,
+  }) {
+    return TextFormField(
+      controller: controller,
+      autofocus: autofocus,
+      enabled: !_loading,
+      obscureText: obscure,
+      textInputAction: textInputAction,
+      onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted(),
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: const Icon(Icons.lock_outline),
+        suffixIcon: IconButton(
+          icon: Icon(
+            obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+          ),
+          onPressed: onToggleObscure,
+        ),
+      ),
+      validator: validator,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final error = _error;
     return AlertDialog(
-      title: const Text(AppStrings.shopDetails),
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextFormField(
-              controller: _phone,
-              autofocus: true,
-              keyboardType: TextInputType.phone,
-              onFieldSubmitted: (_) => _submit(),
-              decoration: const InputDecoration(
-                labelText: AppStrings.shopPhone,
-                helperText: AppStrings.phoneShownOnSlip,
-                helperMaxLines: 2,
-                prefixIcon: Icon(Icons.phone_outlined),
+      title: const Text(AppStrings.changePassword),
+      content: SingleChildScrollView(
+        child: _oldVerified
+            ? Form(
+                key: _newFormKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _passwordField(
+                      controller: _newPassword,
+                      label: AppStrings.newPassword,
+                      obscure: _obscureNew,
+                      autofocus: true,
+                      onToggleObscure: () =>
+                          setState(() => _obscureNew = !_obscureNew),
+                      validator: Validators.password,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    _passwordField(
+                      controller: _confirmPassword,
+                      label: AppStrings.confirmNewPassword,
+                      obscure: _obscureConfirm,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: _loading ? null : _updatePassword,
+                      onToggleObscure: () =>
+                          setState(() => _obscureConfirm = !_obscureConfirm),
+                      validator: (v) =>
+                          Validators.confirmPassword(v, _newPassword.text),
+                    ),
+                    if (error != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        error,
+                        style: const TextStyle(
+                          color: AppColors.error,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              )
+            : Form(
+                key: _oldFormKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _passwordField(
+                      controller: _oldPassword,
+                      label: AppStrings.oldPassword,
+                      obscure: _obscureOld,
+                      autofocus: true,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: _loading ? null : _verifyOldPassword,
+                      onToggleObscure: () =>
+                          setState(() => _obscureOld = !_obscureOld),
+                      validator: Validators.requiredField,
+                    ),
+                    if (error != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        error,
+                        style: const TextStyle(
+                          color: AppColors.error,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-              validator: Validators.phoneOptional,
-            ),
-          ],
-        ),
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: _loading ? null : () => Navigator.of(context).pop(false),
           child: const Text(AppStrings.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
-          onPressed: _submit,
-          child: const Text(AppStrings.save),
+          onPressed: _loading
+              ? null
+              : (_oldVerified ? _updatePassword : _verifyOldPassword),
+          child: _loading
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(_oldVerified ? AppStrings.update : AppStrings.verify),
         ),
       ],
     );

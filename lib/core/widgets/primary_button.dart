@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../utils/responsive_size.dart';
 
 /// 52dp+ full-width primary action button with built-in loading spinner and optional icon.
 class PrimaryButton extends StatelessWidget {
@@ -27,8 +28,8 @@ class PrimaryButton extends StatelessWidget {
       backgroundColor: isDestructive ? AppColors.error : AppColors.primary,
       foregroundColor: isDestructive ? AppColors.onError : AppColors.onPrimary,
       minimumSize: Size(
-        expand ? double.infinity : AppSpacing.minTapTarget,
-        AppSpacing.primaryButtonHeight,
+        expand ? double.infinity : AppSpacing.minTapTarget.w,
+        AppSpacing.primaryButtonHeight.h,
       ),
     );
 
@@ -38,10 +39,10 @@ class PrimaryButton extends StatelessWidget {
       return FilledButton(
         style: style,
         onPressed: null,
-        child: const SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(
+        child: SizedBox(
+          width: 22.adaptSize,
+          height: 22.adaptSize,
+          child: const CircularProgressIndicator(
             strokeWidth: 2.5,
             color: AppColors.primary,
           ),
@@ -53,7 +54,7 @@ class PrimaryButton extends StatelessWidget {
       return FilledButton.icon(
         style: style,
         onPressed: effectiveOnPressed,
-        icon: Icon(icon, size: 22),
+        icon: Icon(icon, size: 22.adaptSize),
         label: Text(label),
       );
     }
@@ -92,8 +93,8 @@ class SecondaryButton extends StatelessWidget {
       foregroundColor: fg,
       side: BorderSide(color: border, width: 1.2),
       minimumSize: Size(
-        expand ? double.infinity : AppSpacing.minTapTarget,
-        AppSpacing.minTapTarget,
+        expand ? double.infinity : AppSpacing.minTapTarget.w,
+        AppSpacing.minTapTarget.h,
       ),
     );
 
@@ -101,7 +102,11 @@ class SecondaryButton extends StatelessWidget {
       return OutlinedButton.icon(
         style: style,
         onPressed: onPressed,
-        icon: Icon(icon, size: 20, color: isDestructive ? AppColors.error : AppColors.primary),
+        icon: Icon(
+          icon,
+          size: 20.adaptSize,
+          color: isDestructive ? AppColors.error : AppColors.primary,
+        ),
         label: Text(label),
       );
     }

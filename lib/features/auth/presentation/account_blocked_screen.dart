@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/responsive_size.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../application/auth_providers.dart';
@@ -34,15 +35,15 @@ class AccountBlockedScreen extends ConsumerWidget {
                 children: [
                   Center(
                     child: Container(
-                      width: 72,
-                      height: 72,
+                      width: 72.adaptSize,
+                      height: 72.adaptSize,
                       decoration: const BoxDecoration(
                         color: AppColors.errorContainer,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.lock_outline_rounded,
-                        size: 38,
+                        size: 38.adaptSize,
                         color: AppColors.error,
                       ),
                     ),

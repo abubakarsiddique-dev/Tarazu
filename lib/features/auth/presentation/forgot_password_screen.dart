@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/auth_error_mapper.dart';
+import '../../../core/utils/responsive_size.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/primary_button.dart';
@@ -67,8 +68,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 children: [
                   Center(
                     child: Container(
-                      width: 60,
-                      height: 60,
+                      width: 60.adaptSize,
+                      height: 60.adaptSize,
                       decoration: BoxDecoration(
                         color: AppColors.primaryContainer,
                         shape: BoxShape.circle,
@@ -77,9 +78,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                           width: 1.5,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.mark_email_read_outlined,
-                        size: 30,
+                        size: 30.adaptSize,
                         color: AppColors.primary,
                       ),
                     ),

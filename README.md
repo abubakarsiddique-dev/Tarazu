@@ -15,3 +15,20 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+
+
+//-----------------------------------------------------
+School
+
+Tell me about the last time there was a fee dispute with a family. What happened?
+How do you record fees and salaries today? Show me.
+Have you tried any software? Why did you stop, or never start?
+What did this problem cost you last term, in money or hours?
+Who decides on buying something like this?
+
+Parent
+
+How did you last confirm that the fee reached the school?
+When did you last find out something late about your child's results?
+What have you done to prevent it?

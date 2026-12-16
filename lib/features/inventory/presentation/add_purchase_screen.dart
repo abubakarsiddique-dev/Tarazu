@@ -6,6 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/format.dart';
+import '../../../core/utils/responsive_size.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
@@ -818,8 +819,8 @@ class _AddPurchaseScreenState extends ConsumerState<AddPurchaseScreen> {
                           child: Row(
                             children: [
                               Container(
-                                width: 28,
-                                height: 28,
+                                width: 28.adaptSize,
+                                height: 28.adaptSize,
                                 alignment: Alignment.center,
                                 decoration: const BoxDecoration(
                                   color: AppColors.primaryContainer,

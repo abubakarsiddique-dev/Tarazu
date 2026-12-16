@@ -307,6 +307,71 @@ service cloud.firestore {
 
         allow delete: if false;
       }
+
+      // Physical drawer cash balance (OWNER only).
+      match /digitalMeta/{docId} {
+        allow read: if isShopOwner(shopId);
+
+        allow create, update: if isShopOwner(shopId)
+          && request.resource.data.keys().hasOnly(['balance'])
+          && request.resource.data.balance is int
+          && request.resource.data.balance >= 0;
+
+        allow delete: if false;
+      }
+
+      // Digital banks & easyload accounts (OWNER only).
+      match /digitalAccounts/{accountId} {
+        allow read: if isShopOwner(shopId);
+
+        allow create: if isShopOwner(shopId)
+          && request.resource.data.keys().hasOnly(
+               ['name','category','balance','isDefault','createdAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.category in ['digitalBank','easyLoad']
+          && request.resource.data.balance is int
+          && request.resource.data.balance >= 0
+          && request.resource.data.isDefault is bool;
+
+        allow update: if isShopOwner(shopId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','balance'])
+          && request.resource.data.balance is int
+          && request.resource.data.balance >= 0;
+
+        allow delete: if false;
+      }
+
+      // Digital & drawer transactions: OWNER only, create & void-only.
+      match /digitalTransactions/{txId} {
+        allow read: if isShopOwner(shopId);
+
+        allow create: if isShopOwner(shopId)
+          && request.resource.data.keys().hasOnly(
+               ['type','accountId','accountName','category','amount',
+                'drawerDelta','accountDelta','note','dayKey','createdAt','createdBy','isVoided'])
+          && request.resource.data.type in ['sendToClient','receiveFromClient','adjustDrawer','adjustAccount']
+          && request.resource.data.accountId is string
+          && request.resource.data.accountName is string
+          && request.resource.data.amount is int
+          && request.resource.data.amount > 0
+          && request.resource.data.drawerDelta is int
+          && request.resource.data.accountDelta is int
+          && request.resource.data.note is string
+          && request.resource.data.note.size() <= 200
+          && request.resource.data.dayKey is string
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.isVoided == false;
+
+        allow update: if isShopOwner(shopId)
+          && resource.data.isVoided == false
+          && request.resource.data.isVoided == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isVoided','voidedAt']);
+
+        allow delete: if false;
+      }
     }
   }
 }
